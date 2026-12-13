@@ -1,0 +1,20 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      # The fixed page must pass every check.
+      - run: python -m pytest --page fixed
+      # The buggy page must be caught: this step passes only if bugs are found.
+      - run: "! python -m pytest --page buggy tests/test_signup_password.py"
